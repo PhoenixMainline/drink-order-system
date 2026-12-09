@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名古屋北陸行程統計表</title>
+<style>
+    body {
+        font-family: 'Microsoft JhengHei', Arial, sans-serif;
+        background-color: #f0fdf4;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .header h1 {
+        font-size: 28px;
+        color: #166534;
+        margin-bottom: 5px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    .header p {
+        font-size: 16px;
+        color: #4b5563;
+        margin-top: 0;
+        font-weight: bold;
+    }
+    .container {
+        display: flex;
+        gap: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+        flex-wrap: wrap;
+    }
+    .panel {
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        flex: 1;
+        min-width: 350px;
+    }
+    .panel h2 {
+        font-size: 18px;
+        border-bottom: 2px solid #22c55e;
+        padding-bottom: 10px;
+        margin-top: 0;
+        color: #15803d;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #4b5563;
+    }
+    select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 16px;
+        outline: none;
+        box-sizing: border-box;
+    }
+    select:focus {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 2px rgba(34,197,94,0.2);
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        background-color: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-top: 10px;
+    }
+    button:hover {
+        background-color: #15803d;
+    }
+    
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+    .result-table th, .result-table td {
+        border: 1px solid #e5e7eb;
+        padding: 10px;
+        text-align: left;
+    }
+    .result-table th {
+        background-color: #f9fafb;
+        font-weight: bold;
+        color: #374151;
+    }
+    
+    .status-done { color: #16a34a; font-weight: bold; }
+    .status-missing { color: #dc2626; font-weight: bold; }
+    
+    .summary-text {
+        margin-top: 15px;
+        font-size: 15px;
+        font-weight: bold;
+        text-align: right;
+        color: #166534;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>名古屋北陸行程統計表</h1>
+    <p>🎯 核心景點：立山黑部（雪壁）、白川鄉合掌村、上高地、馬籠宿、飛驒牛、溫泉</p>
+</div>
+
+<div class="container">
+    <!-- 左側：點選區 -->
+    <div class="panel">
+        <h2>👤 請選擇您的姓名與行程</h2>
+        
+        <div class="form-group">
+            <label>1. 您的姓名：</label>
+            <select id="userSelect">
+                <option value="">-- 請選擇 --</option>
+                <!-- JS 填入 -->
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>2. 選擇出發日期：</label>
+            <select id="dateSelect">
+                <option value="">-- 請選擇日期 --</option>
+                <option value="5/17-5/23 (五日)">5/17 (一) ~ 5/23 (日) - 五日</option>
+                <option value="5/19-5/24 (六日)">5/19 (三) ~ 5/24 (一) - 六日</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>3. 選擇行程方案：</label>
+            <select id="tourSelect">
+                <option value="">-- 請選擇行程 --</option>
+                <option value="名古屋北陸五日">名古屋北陸五日</option>
+                <option value="北陸絕景六日">北陸絕景六日</option>
+            </select>
+        </div>
+
+        <button onclick="submitOrder()">確認送出統計</button>
+    </div>
+
+    <!-- 右側：統計結果區 -->
+    <div class="panel">
+        <h2>📊 全員投票狀態一覽表</h2>
+        <table class="result-table" id="resultTable">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>投票狀態</th>
+                    <th>選擇日期</th>
+                    <th>選擇行程</th>
+                </tr>
+            </thead>
+            <tbody id="resultBody">
+                <!-- JS 自動填入 -->
+            </tbody>
+        </table>
+        <div class="summary-text" id="summaryText"></div>
+    </div>
+</div>
+
+<script>
+    // 1. 定義親友名單
+    const members = ["舒甯", "小姑姑(阿姨)", "大嫂", "以芯", "以絜", "庭庭", "姐夫", "柔柔", "芮希", "德勝", "阿嬤", "德昌", "小博", "阿公", "美華"];
+    
+    // 儲存選擇結果
+    let choices = {};
+
+    window.onload = function() {
+        const userSelect = document.getElementById('userSelect');
+        members.forEach(name => {
+            let option = document.createElement('option');
+            option.value = name;
+            option.text = name;
+            userSelect.appendChild(option);
+        });
+        updateUI();
+    };
+
+    function submitOrder() {
+        const user = document.getElementById('userSelect').value;
+        const date = document.getElementById('dateSelect').value;
+        const tour = document.getElementById('tourSelect').value;
+
+        if (!user || !date || !tour) {
+            alert('請完整選擇姓名、日期與行程！');
+            return;
+        }
+
+        // 儲存
+        choices[user] = { date: date, tour: tour };
+        
+        // 重置姓名框，保留日期與行程方便連續輸入
+        document.getElementById('userSelect').value = '';
+        
+        updateUI();
+    }
+
+    function updateUI() {
+        const resultBody = document.getElementById('resultBody');
+        const summaryText = document.getElementById('summaryText');
+        
+        resultBody.innerHTML = '';
+        
+        let doneCount = 0;
+
+        // 依照名單順序，把所有人列出來
+        members.forEach(name => {
+            let row = `<tr>`;
+            row += `<td><strong>${name}</strong></td>`;
+            
+            if (choices[name]) {
+                // 已投票
+                doneCount++;
+                row += `<td class="status-done">✅ 已點選</td>`;
+                row += `<td>${choices[name].date}</td>`;
+                row += `<td>${choices[name].tour}</td>`;
+            } else {
+                // 未投票
+                row += `<td class="status-missing">❌ 尚未點選</td>`;
+                row += `<td>-</td>`;
+                row += `<td>-</td>`;
+            }
+            row += `</tr>`;
+            resultBody.innerHTML += row;
+        });
+
+        // 更新最下方的統計數字
+        summaryText.innerHTML = `目前已點選：${doneCount} / ${members.length} 人`;
+    }
+</script>
+
+</body>
+</html>
