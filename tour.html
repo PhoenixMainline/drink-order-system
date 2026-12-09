@@ -116,12 +116,16 @@
     .status-done { color: #16a34a; font-weight: bold; }
     .status-missing { color: #dc2626; font-weight: bold; }
     
+    /* 統計文字區塊優化 */
     .summary-text {
-        margin-top: 15px;
+        margin-top: 20px;
         font-size: 15px;
         font-weight: bold;
-        text-align: right;
         color: #166534;
+        background-color: #dcfce7;
+        padding: 15px;
+        border-radius: 8px;
+        line-height: 1.8;
     }
 </style>
 </head>
@@ -172,6 +176,7 @@
         <table class="result-table" id="resultTable">
             <thead>
                 <tr>
+                    <th>組別</th>
                     <th>姓名</th>
                     <th>投票狀態</th>
                     <th>選擇日期</th>
@@ -187,21 +192,38 @@
 </div>
 
 <script>
-    // 1. 定義親友名單
-    const members = ["舒甯", "小姑姑(阿姨)", "大嫂", "以芯", "以絜", "庭庭", "姐夫", "柔柔", "芮希", "德勝", "阿嬤", "德昌", "小博", "阿公", "美華"];
+    // 1. 定義親友名單與組別
+    const membersData = [
+        { name: "阿公", group: "A" },
+        { name: "阿嬤", group: "A" },
+        { name: "小姑姑(阿姨)", group: "A" },
+        { name: "姐夫", group: "B" },
+        { name: "美華", group: "B" },
+        { name: "庭庭", group: "B" },
+        { name: "柔柔", group: "B" },
+        { name: "德勝", group: "C" },
+        { name: "大嫂", group: "C" },
+        { name: "以芯", group: "C" },
+        { name: "以絜", group: "C" },
+        { name: "德昌", group: "D" },
+        { name: "舒甯", group: "D" },
+        { name: "小博", group: "D" },
+        { name: "芮希", group: "D" }
+    ];
     
     // 儲存選擇結果
     let choices = {};
 
-    // ✅ 已經幫你填入你的 API 網址了
+    // ✅ 你的 API 網址
     const API_URL = 'https://script.google.com/macros/s/AKfycbxonE9vafbvJfQ4EHlUhzV2dREq2cwOcNHd9hCM9dbbIXY_piZTyZ7UNET6LUOxCJ_qvQ/exec';
 
     window.onload = function() {
         const userSelect = document.getElementById('userSelect');
-        members.forEach(name => {
+        // 將下拉選單填入名字，並加上組別標示
+        membersData.forEach(item => {
             let option = document.createElement('option');
-            option.value = name;
-            option.text = name;
+            option.value = item.name;
+            option.text = `[${item.group}組] ${item.name}`;
             userSelect.appendChild(option);
         });
         updateUI();
@@ -269,16 +291,30 @@
         
         resultBody.innerHTML = '';
         
-        let doneCount = 0;
+        // 統計數據變數
+        let totalDone = 0;
+        let groupStats = {
+            "A": { done: 0, total: 0 },
+            "B": { done: 0, total: 0 },
+            "C": { done: 0, total: 0 },
+            "D": { done: 0, total: 0 }
+        };
 
         // 依照名單順序，把所有人列出來
-        members.forEach(name => {
+        membersData.forEach(item => {
+            const name = item.name;
+            const group = item.group;
+            
+            groupStats[group].total++; // 計算該組總人數
+
             let row = `<tr>`;
+            row += `<td><strong>${group}</strong></td>`;
             row += `<td><strong>${name}</strong></td>`;
             
             if (choices[name]) {
                 // 已投票
-                doneCount++;
+                totalDone++;
+                groupStats[group].done++; // 計算該組已投票人數
                 row += `<td class="status-done">✅ 已點選</td>`;
                 row += `<td>${choices[name].date}</td>`;
                 row += `<td>${choices[name].tour}</td>`;
@@ -292,8 +328,20 @@
             resultBody.innerHTML += row;
         });
 
-        // 更新最下方的統計數字
-        summaryText.innerHTML = `目前已點選：${doneCount} / ${members.length} 人`;
+        // 組合最下方的統計文字
+        let summaryHTML = `
+            <div style="margin-bottom: 8px; font-size: 16px; border-bottom: 1px solid #bbf7d0; padding-bottom: 8px;">
+                總計：<span style="color: #dc2626;">${totalDone}</span> / ${membersData.length} 人已點選
+            </div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; font-size: 14px;">
+                <span>A組：${groupStats['A'].done} / ${groupStats['A'].total} 人</span>
+                <span>B組：${groupStats['B'].done} / ${groupStats['B'].total} 人</span>
+                <span>C組：${groupStats['C'].done} / ${groupStats['C'].total} 人</span>
+                <span>D組：${groupStats['D'].done} / ${groupStats['D'].total} 人</span>
+            </div>
+        `;
+        
+        summaryText.innerHTML = summaryHTML;
     }
 </script>
 
