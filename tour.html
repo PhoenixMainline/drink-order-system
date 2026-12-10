@@ -244,6 +244,7 @@
         fetchDataFromSheet();
     };
 
+    // 從試算表讀取資料
     function fetchDataFromSheet() {
         fetch(API_URL)
         .then(response => response.json())
@@ -251,7 +252,6 @@
             if (Array.isArray(data)) {
                 choices = {}; 
                 data.forEach(row => {
-                    // 這裡直接使用後端拆解好的 name 來對應
                     choices[row.name] = { tour: row.tour };
                 });
                 updateUI();
