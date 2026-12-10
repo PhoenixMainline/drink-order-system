@@ -204,7 +204,6 @@
                 </tr>
             </thead>
             <tbody id="resultBody">
-                <!-- JS 自動填入 -->
             </tbody>
         </table>
         <div class="summary-text" id="summaryText"></div>
@@ -212,7 +211,6 @@
 </div>
 
 <script>
-    // 1. 定義親友名單與可愛組別名稱
     const membersData = [
         { name: "阿公", group: "🍀 幸運草小隊" },
         { name: "阿嬤", group: "🍀 幸運草小隊" },
@@ -231,14 +229,10 @@
         { name: "芮希", group: "✨ 閃亮小隊" }
     ];
     
-    // 儲存選擇結果（用來顯示在畫面上）
     let choices = {};
-
-    // API 網址
     const API_URL = 'https://script.google.com/macros/s/AKfycbxonE9vafbvJfQ4EHlUhzV2dREq2cwOcNHd9hCM9dbbIXY_piZTyZ7UNET6LUOxCJ_qvQ/exec';
 
     window.onload = function() {
-        // 填入姓名下拉選單
         const userSelect = document.getElementById('userSelect');
         membersData.forEach(item => {
             let option = document.createElement('option');
@@ -247,21 +241,17 @@
             userSelect.appendChild(option);
         });
         
-        // 網頁載入時，立刻去抓取試算表資料
         fetchDataFromSheet();
     };
 
-    // 從試算表讀取資料
     function fetchDataFromSheet() {
         fetch(API_URL)
         .then(response => response.json())
         .then(data => {
             if (Array.isArray(data)) {
-                choices = {}; // 清空舊資料
+                choices = {}; 
                 data.forEach(row => {
-                    // 因為我們在試算表是把「姓名」跟「小隊」分開存，這裡要對應回來
-                    // 假設試算表 A 欄是姓名，C 欄是行程 (依照你原本的寫法)
-                    // 這裡直接比對姓名來還原選擇狀態
+                    // 這裡直接使用後端拆解好的 name 來對應
                     choices[row.name] = { tour: row.tour };
                 });
                 updateUI();
