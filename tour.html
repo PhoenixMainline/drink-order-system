@@ -233,30 +233,16 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxonE9vafbvJfQ4EHlUhzV2dREq2cwOcNHd9hCM9dbbIXY_piZTyZ7UNET6LUOxCJ_qvQ/exec';
 
     window.onload = function() {
-        const userSelect = document.getElementById('userSelect');
-        membersData.forEach(item => {
-            let option = document.createElement('option');
-            option.value = item.name;
-            option.text = `[${item.group}] ${item.name}`;
-            userSelect.appendChild(option);
-        });
-        
-        // 1. 先顯示預設名單（確保畫面不會一片空白）
+        // 先顯示預設名單
         updateUI();
-        
-        // 2. 再去非同步抓取雲端資料
+        // 再去抓取雲端資料
         fetchDataFromSheet();
     };
 
-    // 從試算表讀取資料 (加上防呆)
+    // 從試算表讀取資料
     function fetchDataFromSheet() {
         fetch(API_URL)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('網路連線異常');
-            }
-            return response.json();
-        })
+        .then(response => response.json())
         .then(data => {
             if (Array.isArray(data)) {
                 choices = {}; 
@@ -266,11 +252,11 @@
                     }
                 });
             }
-            updateUI(); // 成功抓到資料後更新
+            updateUI(); 
         })
         .catch(error => {
             console.error('讀取資料失敗，維持預設名單:', error);
-            updateUI(); // 就算失敗，也要確保名單顯示
+            updateUI(); 
         });
     }
 
@@ -296,7 +282,7 @@
             tour: tour
         };
 
-        // ========== 隱藏表單傳送法 (避開 CORS) ==========
+        // ========== 隱藏表單傳送法 ==========
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = API_URL;
@@ -334,13 +320,34 @@
             submitBtn.disabled = false;
             submitBtn.innerText = '確認送出統計';
         }, 500);
-        // ===============================================
     }
 
     function updateUI() {
         const resultBody = document.getElementById('resultBody');
         const summaryText = document.getElementById('summaryText');
+        const userSelect = document.getElementById('userSelect');
+
+        // ========== 更新下拉選單：過濾掉已經投過的人 ==========
+        userSelect.innerHTML = '<option value="">-- 請選擇 --</option>';
+        membersData.forEach(item => {
+            // 如果這個人「不在」choices 裡面，才把他加進選單
+            if (!choices[item.name]) {
+                let option = document.createElement('option');
+                option.value = item.name;
+                option.text = `[${item.group}] ${item.name}`;
+                userSelect.appendChild(option);
+            }
+        });
         
+        // 如果所有人都投完了，就在選單顯示提示
+        if (userSelect.options.length === 1) {
+            let option = document.createElement('option');
+            option.value = "";
+            option.text = "🎉 所有人都已完成點選！";
+            userSelect.appendChild(option);
+        }
+        // =======================================================
+
         resultBody.innerHTML = '';
         
         let totalDone = 0;
