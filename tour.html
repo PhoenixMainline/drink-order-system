@@ -241,23 +241,37 @@
             userSelect.appendChild(option);
         });
         
+        // 1. 先顯示預設名單（確保畫面不會一片空白）
+        updateUI();
+        
+        // 2. 再去非同步抓取雲端資料
         fetchDataFromSheet();
     };
 
-    // 從試算表讀取資料
+    // 從試算表讀取資料 (加上防呆)
     function fetchDataFromSheet() {
         fetch(API_URL)
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('網路連線異常');
+            }
+            return response.json();
+        })
         .then(data => {
             if (Array.isArray(data)) {
                 choices = {}; 
                 data.forEach(row => {
-                    choices[row.name] = { tour: row.tour };
+                    if (row.name) {
+                        choices[row.name] = { tour: row.tour };
+                    }
                 });
-                updateUI();
             }
+            updateUI(); // 成功抓到資料後更新
         })
-        .catch(error => console.error('讀取資料失敗:', error));
+        .catch(error => {
+            console.error('讀取資料失敗，維持預設名單:', error);
+            updateUI(); // 就算失敗，也要確保名單顯示
+        });
     }
 
     function submitOrder() {
@@ -282,7 +296,7 @@
             tour: tour
         };
 
-        // ========== 改用隱藏表單傳送，避開 CORS 問題 ==========
+        // ========== 隱藏表單傳送法 (避開 CORS) ==========
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = API_URL;
@@ -320,7 +334,7 @@
             submitBtn.disabled = false;
             submitBtn.innerText = '確認送出統計';
         }, 500);
-        // ========== 替換結束 ==========
+        // ===============================================
     }
 
     function updateUI() {
