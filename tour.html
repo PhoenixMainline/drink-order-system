@@ -130,7 +130,6 @@
     .status-missing { color: #dc2626; font-weight: bold; }
     .status-skip { color: #9ca3af; font-weight: bold; }
     
-    /* 統計文字區塊優化 */
     .summary-text {
         margin-top: 20px;
         font-size: 15px;
@@ -223,12 +222,11 @@
     // 儲存選擇結果
     let choices = {};
 
-    // ✅ 你的 API 網址
+    // ✅ 這裡已經填入你提供的 API 網址
     const API_URL = 'https://script.google.com/macros/s/AKfycbxonE9vafbvJfQ4EHlUhzV2dREq2cwOcNHd9hCM9dbbIXY_piZTyZ7UNET6LUOxCJ_qvQ/exec';
 
     window.onload = function() {
         const userSelect = document.getElementById('userSelect');
-        // 將下拉選單填入名字，並加上組別標示
         membersData.forEach(item => {
             let option = document.createElement('option');
             option.value = item.name;
@@ -248,18 +246,14 @@
             return;
         }
 
-        // 防止重複點擊
         submitBtn.disabled = true;
         submitBtn.innerText = '傳送中...';
 
-        // 準備傳送的資料 (現在把日期跟行程整合在 tour 變數裡了)
         const postData = {
             name: user,
-            date: tour === '這次先不跟團喔' ? '不參加' : (tour.includes('五日') ? '5/17-5/23 (五日)' : '5/19-5/24 (六日)'),
             tour: tour
         };
 
-        // 傳送資料到 Google 試算表
         fetch(API_URL, {
             method: 'POST',
             body: JSON.stringify(postData),
@@ -270,12 +264,8 @@
         .then(response => response.json())
         .then(data => {
             if (data.result === 'success') {
-                // 儲存成功後，更新本地畫面狀態
                 choices[user] = { tour: tour };
-                
-                // 重置姓名框，保留行程方便連續輸入
                 document.getElementById('userSelect').value = '';
-                
                 updateUI();
                 alert(user + ' 的選擇已成功儲存！');
             } else {
@@ -287,7 +277,6 @@
             alert('網路連線錯誤，請稍後再試。');
         })
         .finally(() => {
-            // 恢復按鈕狀態
             submitBtn.disabled = false;
             submitBtn.innerText = '確認送出統計';
         });
@@ -299,9 +288,7 @@
         
         resultBody.innerHTML = '';
         
-        // 統計數據變數
         let totalDone = 0;
-        // 動態建立組別統計物件
         let groupStats = {};
         membersData.forEach(item => {
             if (!groupStats[item.group]) {
@@ -310,7 +297,6 @@
             groupStats[item.group].total++;
         });
 
-        // 依照名單順序，把所有人列出來
         membersData.forEach(item => {
             const name = item.name;
             const group = item.group;
@@ -320,7 +306,6 @@
             row += `<td><strong>${name}</strong></td>`;
             
             if (choices[name]) {
-                // 已投票
                 totalDone++;
                 groupStats[group].done++;
                 
@@ -331,7 +316,6 @@
                 }
                 row += `<td>${choices[name].tour}</td>`;
             } else {
-                // 未投票
                 row += `<td class="status-missing">❌ 尚未點選</td>`;
                 row += `<td>-</td>`;
             }
@@ -339,7 +323,6 @@
             resultBody.innerHTML += row;
         });
 
-        // 組合最下方的統計文字
         let groupSummaryHTML = '';
         for (let groupName in groupStats) {
             groupSummaryHTML += `<span>${groupName}：${groupStats[groupName].done} / ${groupStats[groupName].total} 人</span>`;
