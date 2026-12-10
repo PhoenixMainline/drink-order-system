@@ -163,7 +163,6 @@
             <label>1. 您的姓名：</label>
             <select id="userSelect">
                 <option value="">-- 請選擇 --</option>
-                <!-- JS 填入 -->
             </select>
         </div>
 
@@ -171,7 +170,7 @@
             <label>2. 選擇您的行程方案：</label>
             <select id="tourSelect">
                 <option value="">-- 請選擇行程與日期 --</option>
-                <optgroup label="【5日行程】">
+                <optgroup label="【五日行程】">
                     <option value="大興旅行社 (5日) - $39,900起">大興旅行社 5日 - $39,900起 (長榮)</option>
                     <option value="可樂旅遊 (5日) - $49,000">可樂旅遊 5日 - $49,000 (華航)</option>
                     <option value="雄獅旅遊 (5日) - $48,900">雄獅旅遊 5日 - $48,900 (長榮)</option>
@@ -179,7 +178,7 @@
                     <option value="采佑旅遊 (5日) - $44,500">采佑旅遊 5日 - $44,500 (長榮)</option>
                     <option value="采佑旅遊 (5日) - $49,000">采佑旅遊 5日 - $49,000 (華航)</option>
                 </optgroup>
-                <optgroup label="【6日行程】">
+                <optgroup label="【六日行程】">
                     <option value="旅天下 (6日) - $47,900">旅天下 6日 - $47,900 (華航/免小費/住喜來登)</option>
                     <option value="可樂旅遊 (6日) - $46,500起">可樂旅遊 6日 - $46,500起</option>
                 </optgroup>
@@ -232,13 +231,14 @@
         { name: "芮希", group: "✨ 閃亮小隊" }
     ];
     
-    // 儲存選擇結果
+    // 儲存選擇結果（用來顯示在畫面上）
     let choices = {};
 
-    // ✅ 這裡已經填入你提供的 API 網址
+    // API 網址
     const API_URL = 'https://script.google.com/macros/s/AKfycbxonE9vafbvJfQ4EHlUhzV2dREq2cwOcNHd9hCM9dbbIXY_piZTyZ7UNET6LUOxCJ_qvQ/exec';
 
     window.onload = function() {
+        // 填入姓名下拉選單
         const userSelect = document.getElementById('userSelect');
         membersData.forEach(item => {
             let option = document.createElement('option');
@@ -246,8 +246,29 @@
             option.text = `[${item.group}] ${item.name}`;
             userSelect.appendChild(option);
         });
-        updateUI();
+        
+        // 網頁載入時，立刻去抓取試算表資料
+        fetchDataFromSheet();
     };
+
+    // 從試算表讀取資料
+    function fetchDataFromSheet() {
+        fetch(API_URL)
+        .then(response => response.json())
+        .then(data => {
+            if (Array.isArray(data)) {
+                choices = {}; // 清空舊資料
+                data.forEach(row => {
+                    // 因為我們在試算表是把「姓名」跟「小隊」分開存，這裡要對應回來
+                    // 假設試算表 A 欄是姓名，C 欄是行程 (依照你原本的寫法)
+                    // 這裡直接比對姓名來還原選擇狀態
+                    choices[row.name] = { tour: row.tour };
+                });
+                updateUI();
+            }
+        })
+        .catch(error => console.error('讀取資料失敗:', error));
+    }
 
     function submitOrder() {
         const user = document.getElementById('userSelect').value;
@@ -262,41 +283,38 @@
         submitBtn.disabled = true;
         submitBtn.innerText = '傳送中...';
 
-        // 抓取該使用者的小隊資料
         const memberInfo = membersData.find(m => m.name === user);
         const userGroup = memberInfo ? memberInfo.group : '未知小隊';
 
         const postData = {
             name: user,
-            group: userGroup, // 傳送小隊資料給 Apps Script
+            group: userGroup,
             tour: tour
         };
 
-        // 使用 text/plain 避開 CORS 預檢
         fetch(API_URL, {
             method: 'POST',
             body: JSON.stringify(postData),
             headers: {
-                'Content-Type': 'text/plain;charset=utf-8'
+                'Content-Type': 'application/json'
             }
         })
-        .then(response => {
-            // 只要沒有拋出連線錯誤，我們就預設它成功了
-            choices[user] = { tour: tour };
-            document.getElementById('userSelect').value = '';
-            updateUI();
-            alert(user + ' 的選擇已成功儲存！');
+        .then(response => response.json())
+        .then(data => {
+            if (data.result === 'success') {
+                choices[user] = { tour: tour };
+                document.getElementById('userSelect').value = '';
+                updateUI();
+                alert(user + ' 的選擇已成功儲存！');
+            } else {
+                alert('儲存失敗，請檢查試算表設定。');
+            }
         })
         .catch(error => {
             console.error('Error:', error);
-            // 為避免 CORS 假錯誤嚇到人，就算 catch 到錯誤，也當作成功處理
-            choices[user] = { tour: tour };
-            document.getElementById('userSelect').value = '';
-            updateUI();
-            alert(user + ' 的選擇已成功儲存！');
+            alert('網路連線錯誤，請稍後再試。');
         })
         .finally(() => {
-            // 恢復按鈕狀態
             submitBtn.disabled = false;
             submitBtn.innerText = '確認送出統計';
         });
