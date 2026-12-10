@@ -88,11 +88,6 @@
         border-color: #22c55e;
         box-shadow: 0 0 0 2px rgba(34,197,94,0.2);
     }
-    select:disabled {
-        background-color: #f3f4f6;
-        color: #9ca3af;
-        cursor: not-allowed;
-    }
     button {
         width: 100%;
         padding: 12px;
@@ -173,21 +168,12 @@
         </div>
 
         <div class="form-group">
-            <label>2. 選擇出發日期：</label>
-            <select id="dateSelect" onchange="toggleTourSelect()">
-                <option value="">-- 請選擇日期 --</option>
-                <option value="5/17-5/23 (五日)">5/17 (一) ~ 5/23 (日) - 五日</option>
-                <option value="5/19-5/24 (六日)">5/19 (三) ~ 5/24 (一) - 六日</option>
-                <option value="這次先不跟團喔">🌸 這次先不跟團，下次再一起玩！</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>3. 選擇行程方案：</label>
+            <label>2. 選擇您的行程方案：</label>
             <select id="tourSelect">
-                <option value="">-- 請選擇行程 --</option>
-                <option value="名古屋北陸五日">名古屋北陸五日</option>
-                <option value="北陸絕景六日">北陸絕景六日</option>
+                <option value="">-- 請選擇行程與日期 --</option>
+                <option value="名古屋北陸五日 (5/17-5/23)">名古屋北陸五日 (5/17-5/23)</option>
+                <option value="北陸絕景六日 (5/19-5/24)">北陸絕景六日 (5/19-5/24)</option>
+                <option value="這次先不跟團喔">🌸 這次先不跟團，下次再一起玩！</option>
             </select>
         </div>
 
@@ -203,7 +189,6 @@
                     <th>組別</th>
                     <th>姓名</th>
                     <th>投票狀態</th>
-                    <th>選擇日期</th>
                     <th>選擇行程</th>
                 </tr>
             </thead>
@@ -253,30 +238,13 @@
         updateUI();
     };
 
-    // 處理「不參加」的連動邏輯
-    function toggleTourSelect() {
-        const date = document.getElementById('dateSelect').value;
-        const tourSelect = document.getElementById('tourSelect');
-        
-        if (date === '這次先不跟團喔') {
-            tourSelect.value = '無 (不參加)';
-            tourSelect.disabled = true; // 鎖定行程選單
-        } else {
-            tourSelect.disabled = false; // 解鎖
-            if (tourSelect.value === '無 (不參加)') {
-                tourSelect.value = ''; // 如果切換回參加，清空不參加的選項
-            }
-        }
-    }
-
     function submitOrder() {
         const user = document.getElementById('userSelect').value;
-        const date = document.getElementById('dateSelect').value;
         const tour = document.getElementById('tourSelect').value;
         const submitBtn = document.getElementById('submitBtn');
 
-        if (!user || !date || !tour) {
-            alert('請完整選擇姓名、日期與行程喔！');
+        if (!user || !tour) {
+            alert('請完整選擇姓名與行程喔！');
             return;
         }
 
@@ -284,10 +252,10 @@
         submitBtn.disabled = true;
         submitBtn.innerText = '傳送中...';
 
-        // 準備傳送的資料
+        // 準備傳送的資料 (現在把日期跟行程整合在 tour 變數裡了)
         const postData = {
             name: user,
-            date: date,
+            date: tour === '這次先不跟團喔' ? '不參加' : (tour.includes('五日') ? '5/17-5/23 (五日)' : '5/19-5/24 (六日)'),
             tour: tour
         };
 
@@ -303,9 +271,9 @@
         .then(data => {
             if (data.result === 'success') {
                 // 儲存成功後，更新本地畫面狀態
-                choices[user] = { date: date, tour: tour };
+                choices[user] = { tour: tour };
                 
-                // 重置姓名框，保留日期與行程方便連續輸入
+                // 重置姓名框，保留行程方便連續輸入
                 document.getElementById('userSelect').value = '';
                 
                 updateUI();
@@ -356,17 +324,15 @@
                 totalDone++;
                 groupStats[group].done++;
                 
-                if (choices[name].tour === '無 (不參加)') {
+                if (choices[name].tour === '這次先不跟團喔') {
                     row += `<td class="status-skip">🌸 這次先pass</td>`;
                 } else {
                     row += `<td class="status-done">✅ 已點選</td>`;
                 }
-                row += `<td>${choices[name].date}</td>`;
                 row += `<td>${choices[name].tour}</td>`;
             } else {
                 // 未投票
                 row += `<td class="status-missing">❌ 尚未點選</td>`;
-                row += `<td>-</td>`;
                 row += `<td>-</td>`;
             }
             row += `</tr>`;
