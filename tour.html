@@ -150,7 +150,7 @@
 </div>
 
 <div class="deadline-notice">
-    ⏰ 溫馨提醒：請在 12/12 (二) 中午 12:00 以前完成點選，讓小精靈能順利統計人數喔！✨
+    ⏰ 溫馨提醒：請在 12/12 (六) 中午 12:00 以前完成點選，讓小精靈能順利統計人數喔！✨
 </div>
 
 <div class="container">
@@ -249,8 +249,13 @@
         submitBtn.disabled = true;
         submitBtn.innerText = '傳送中...';
 
+        // 抓取該使用者的小隊資料
+        const memberInfo = membersData.find(m => m.name === user);
+        const userGroup = memberInfo ? memberInfo.group : '未知小隊';
+
         const postData = {
             name: user,
+            group: userGroup, // 傳送小隊資料給 Apps Script
             tour: tour
         };
 
