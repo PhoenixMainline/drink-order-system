@@ -28,6 +28,19 @@
         margin-top: 0;
         font-weight: bold;
     }
+    .deadline-notice {
+        background-color: #fef2f2;
+        color: #dc2626;
+        text-align: center;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        border: 1px solid #fca5a5;
+        max-width: 1100px;
+        margin-left: auto;
+        margin-right: auto;
+    }
     .container {
         display: flex;
         gap: 20px;
@@ -75,6 +88,11 @@
         border-color: #22c55e;
         box-shadow: 0 0 0 2px rgba(34,197,94,0.2);
     }
+    select:disabled {
+        background-color: #f3f4f6;
+        color: #9ca3af;
+        cursor: not-allowed;
+    }
     button {
         width: 100%;
         padding: 12px;
@@ -115,6 +133,7 @@
     
     .status-done { color: #16a34a; font-weight: bold; }
     .status-missing { color: #dc2626; font-weight: bold; }
+    .status-skip { color: #9ca3af; font-weight: bold; }
     
     /* 統計文字區塊優化 */
     .summary-text {
@@ -136,6 +155,10 @@
     <p>🎯 核心景點：立山黑部（雪壁）、白川鄉合掌村、上高地、馬籠宿、飛驒牛、溫泉</p>
 </div>
 
+<div class="deadline-notice">
+    ⏰ 溫馨提醒：請在 12/12 (二) 中午 12:00 以前完成點選，讓小精靈能順利統計人數喔！✨
+</div>
+
 <div class="container">
     <!-- 左側：點選區 -->
     <div class="panel">
@@ -151,10 +174,11 @@
 
         <div class="form-group">
             <label>2. 選擇出發日期：</label>
-            <select id="dateSelect">
+            <select id="dateSelect" onchange="toggleTourSelect()">
                 <option value="">-- 請選擇日期 --</option>
                 <option value="5/17-5/23 (五日)">5/17 (一) ~ 5/23 (日) - 五日</option>
                 <option value="5/19-5/24 (六日)">5/19 (三) ~ 5/24 (一) - 六日</option>
+                <option value="這次先不跟團喔">🌸 這次先不跟團，下次再一起玩！</option>
             </select>
         </div>
 
@@ -192,23 +216,23 @@
 </div>
 
 <script>
-    // 1. 定義親友名單與組別
+    // 1. 定義親友名單與可愛組別名稱
     const membersData = [
-        { name: "阿公", group: "A" },
-        { name: "阿嬤", group: "A" },
-        { name: "小姑姑(阿姨)", group: "A" },
-        { name: "姐夫", group: "B" },
-        { name: "美華", group: "B" },
-        { name: "庭庭", group: "B" },
-        { name: "柔柔", group: "B" },
-        { name: "德勝", group: "C" },
-        { name: "大嫂", group: "C" },
-        { name: "以芯", group: "C" },
-        { name: "以絜", group: "C" },
-        { name: "德昌", group: "D" },
-        { name: "舒甯", group: "D" },
-        { name: "小博", group: "D" },
-        { name: "芮希", group: "D" }
+        { name: "阿公", group: "🍀 幸運草小隊" },
+        { name: "阿嬤", group: "🍀 幸運草小隊" },
+        { name: "小姑姑(阿姨)", group: "🍀 幸運草小隊" },
+        { name: "姐夫", group: "🌻 向日葵小隊" },
+        { name: "美華", group: "🌻 向日葵小隊" },
+        { name: "庭庭", group: "🌻 向日葵小隊" },
+        { name: "柔柔", group: "🌻 向日葵小隊" },
+        { name: "德勝", group: "🍓 草莓小隊" },
+        { name: "大嫂", group: "🍓 草莓小隊" },
+        { name: "以芯", group: "🍓 草莓小隊" },
+        { name: "以絜", group: "🍓 草莓小隊" },
+        { name: "德昌", group: "⭐ 星星小隊" },
+        { name: "舒甯", group: "⭐ 星星小隊" },
+        { name: "小博", group: "⭐ 星星小隊" },
+        { name: "芮希", group: "⭐ 星星小隊" }
     ];
     
     // 儲存選擇結果
@@ -223,11 +247,27 @@
         membersData.forEach(item => {
             let option = document.createElement('option');
             option.value = item.name;
-            option.text = `[${item.group}組] ${item.name}`;
+            option.text = `[${item.group}] ${item.name}`;
             userSelect.appendChild(option);
         });
         updateUI();
     };
+
+    // 處理「不參加」的連動邏輯
+    function toggleTourSelect() {
+        const date = document.getElementById('dateSelect').value;
+        const tourSelect = document.getElementById('tourSelect');
+        
+        if (date === '這次先不跟團喔') {
+            tourSelect.value = '無 (不參加)';
+            tourSelect.disabled = true; // 鎖定行程選單
+        } else {
+            tourSelect.disabled = false; // 解鎖
+            if (tourSelect.value === '無 (不參加)') {
+                tourSelect.value = ''; // 如果切換回參加，清空不參加的選項
+            }
+        }
+    }
 
     function submitOrder() {
         const user = document.getElementById('userSelect').value;
@@ -236,7 +276,7 @@
         const submitBtn = document.getElementById('submitBtn');
 
         if (!user || !date || !tour) {
-            alert('請完整選擇姓名、日期與行程！');
+            alert('請完整選擇姓名、日期與行程喔！');
             return;
         }
 
@@ -293,20 +333,20 @@
         
         // 統計數據變數
         let totalDone = 0;
-        let groupStats = {
-            "A": { done: 0, total: 0 },
-            "B": { done: 0, total: 0 },
-            "C": { done: 0, total: 0 },
-            "D": { done: 0, total: 0 }
-        };
+        // 動態建立組別統計物件
+        let groupStats = {};
+        membersData.forEach(item => {
+            if (!groupStats[item.group]) {
+                groupStats[item.group] = { done: 0, total: 0 };
+            }
+            groupStats[item.group].total++;
+        });
 
         // 依照名單順序，把所有人列出來
         membersData.forEach(item => {
             const name = item.name;
             const group = item.group;
             
-            groupStats[group].total++; // 計算該組總人數
-
             let row = `<tr>`;
             row += `<td><strong>${group}</strong></td>`;
             row += `<td><strong>${name}</strong></td>`;
@@ -314,8 +354,13 @@
             if (choices[name]) {
                 // 已投票
                 totalDone++;
-                groupStats[group].done++; // 計算該組已投票人數
-                row += `<td class="status-done">✅ 已點選</td>`;
+                groupStats[group].done++;
+                
+                if (choices[name].tour === '無 (不參加)') {
+                    row += `<td class="status-skip">🌸 這次先pass</td>`;
+                } else {
+                    row += `<td class="status-done">✅ 已點選</td>`;
+                }
                 row += `<td>${choices[name].date}</td>`;
                 row += `<td>${choices[name].tour}</td>`;
             } else {
@@ -329,15 +374,17 @@
         });
 
         // 組合最下方的統計文字
+        let groupSummaryHTML = '';
+        for (let groupName in groupStats) {
+            groupSummaryHTML += `<span>${groupName}：${groupStats[groupName].done} / ${groupStats[groupName].total} 人</span>`;
+        }
+
         let summaryHTML = `
             <div style="margin-bottom: 8px; font-size: 16px; border-bottom: 1px solid #bbf7d0; padding-bottom: 8px;">
                 總計：<span style="color: #dc2626;">${totalDone}</span> / ${membersData.length} 人已點選
             </div>
             <div style="display: flex; gap: 15px; flex-wrap: wrap; font-size: 14px;">
-                <span>A組：${groupStats['A'].done} / ${groupStats['A'].total} 人</span>
-                <span>B組：${groupStats['B'].done} / ${groupStats['B'].total} 人</span>
-                <span>C組：${groupStats['C'].done} / ${groupStats['C'].total} 人</span>
-                <span>D組：${groupStats['D'].done} / ${groupStats['D'].total} 人</span>
+                ${groupSummaryHTML}
             </div>
         `;
         
